@@ -309,7 +309,8 @@ export async function POST(request: Request) {
             .single()
 
         if (insertError) {
-            console.error('Error inserting participant:', insertError)
+            // Only code and message: details can hold the whole row (name, e-mail, allergies).
+            console.error('Error inserting participant:', insertError.code, insertError.message)
             return NextResponse.json(
                 { error: 'Kunne ikke melde deg på. Prøv igjen senere.' },
                 { status: 500 }
