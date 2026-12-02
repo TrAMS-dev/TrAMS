@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Tables } from '@/types/supabase'
 import { isEventPast } from '@/lib/eventDate'
 import { requireApprovedUser } from '@/utils/supabase/requireApprovedUser'
+import { createAdminClient } from '@/utils/supabase/admin'
 import { AdminEventList, type AdminEventRow, type RegistrationStatus } from '@/components/admin/AdminEventList'
 
 function getRegistrationStatus(event: Tables<'Events'>, now: Date): RegistrationStatus {
@@ -48,9 +49,34 @@ export default async function AdminDashboard() {
         }
     }
 
+    // Organizer names for the search field. Under RLS only admins can read other
+    // people's profiles, so look them up with the service role. This page is
+    // already limited to approved users, and only the name reaches the browser.
+    const authorNameById = new Map<string, string>()
+    const authorIds = Array.from(
+        new Set(eventList.map((e) => e.author).filter((id): id is string => Boolean(id)))
+    )
+    const admin = createAdminClient()
+    if (admin && authorIds.length > 0) {
+        const { data: authors, error: authorsError } = await admin
+            .from('profiles')
+            .select('id, full_name, email')
+            .in('id', authorIds)
+
+        if (authorsError) {
+            console.error('Error fetching event organizers:', authorsError)
+        } else {
+            for (const author of authors ?? []) {
+                const name = author.full_name?.trim() || author.email?.trim()
+                if (name) authorNameById.set(author.id, name)
+            }
+        }
+    }
+
     const now = new Date()
     const rows: AdminEventRow[] = eventList.map((event) => ({
         event,
+        authorName: event.author ? authorNameById.get(event.author) ?? null : null,
         confirmed: confirmedCountByEventId.get(event.id) ?? 0,
         isPast: isEventPast(event, now),
         registrationStatus: getRegistrationStatus(event, now),

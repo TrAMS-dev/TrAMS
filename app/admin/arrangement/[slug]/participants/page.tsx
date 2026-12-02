@@ -33,6 +33,7 @@ import ParticipantCommentsDialog, {
 import EventFollowupPanel from '@/components/admin/EventFollowupPanel'
 import { isEventPast } from '@/lib/eventDate'
 import { parseFeedbackQuestions } from '@/lib/eventFeedback'
+import { shouldSendConfirmationEmailNow } from '@/lib/confirmationEmailTiming'
 
 function isConfirmedParticipant(p: Tables<'EventParticipants'>) {
     return p.status !== 'waitlist'
@@ -62,6 +63,9 @@ export default function AdminParticipantsPage() {
     const [eventIsPast, setEventIsPast] = useState(false)
     const [feedbackFormReady, setFeedbackFormReady] = useState(false)
     const [certificateEnabled, setCertificateEnabled] = useState(false)
+    /** Whether moving people between confirmed and waitlist e-mails them right away. */
+    const [confirmationEmailsNow, setConfirmationEmailsNow] = useState(true)
+    const [confirmationEmailsOff, setConfirmationEmailsOff] = useState(false)
     const [openingCertificateId, setOpeningCertificateId] = useState<number | null>(null)
     const [loading, setLoading] = useState(true)
     const [savingId, setSavingId] = useState<number | null>(null)
@@ -134,7 +138,7 @@ export default function AdminParticipantsPage() {
             const { data: event, error: eventError } = await supabase
                 .from('Events')
                 .select(
-                    'id, title, max_attendees, signup_questions, require_phone, start_datetime, end_datetime, date_unspecified, planned_month, feedback_questions, certificate_enabled'
+                    'id, title, max_attendees, signup_questions, require_phone, start_datetime, end_datetime, date_unspecified, planned_month, feedback_questions, certificate_enabled, confirmation_email_timing, confirmation_emails_sent_at'
                 )
                 .eq('slug', slug)
                 .single()
@@ -152,6 +156,13 @@ export default function AdminParticipantsPage() {
             setEventIsPast(isEventPast(event))
             setFeedbackFormReady(parseFeedbackQuestions(event.feedback_questions).length > 0)
             setCertificateEnabled(Boolean(event.certificate_enabled))
+            setConfirmationEmailsNow(
+                shouldSendConfirmationEmailNow(
+                    event.confirmation_email_timing,
+                    event.confirmation_emails_sent_at
+                )
+            )
+            setConfirmationEmailsOff(event.confirmation_email_timing === 'never')
 
             // Get participants
             const { data, error } = await supabase
@@ -323,6 +334,11 @@ export default function AdminParticipantsPage() {
         }
     }
 
+    /** Said instead of "they get an e-mail" when the event's confirmation e-mails are deferred or off. */
+    const noEmailNote = confirmationEmailsOff
+        ? 'Det sendes ingen e-post, fordi bekreftelses-e-post er slått av for arrangementet.'
+        : 'Det sendes ingen e-post nå. E-posten om plassen kommer når bekreftelsene sendes ut.'
+
     const handlePromoteWaitlist = async () => {
         if (eventId == null || waitlistCount === 0) return
 
@@ -339,7 +355,9 @@ export default function AdminParticipantsPage() {
 
         const firstN = Math.min(parsed, waitlistCount)
         const ok = window.confirm(
-            `Flytt de første ${firstN} på ventelisten til bekreftet plass? De vil motta e-post om at de har fått plass.`
+            `Flytt de første ${firstN} på ventelisten til bekreftet plass? ${
+                confirmationEmailsNow ? 'De vil motta e-post om at de har fått plass.' : noEmailNote
+            }`
         )
         if (!ok) return
 
@@ -354,11 +372,14 @@ export default function AdminParticipantsPage() {
                 error?: string
                 promoted?: number
                 participantIds?: number[]
+                emailed?: boolean
             }
 
             if (!res.ok) {
                 throw new Error(payload.error || 'Kunne ikke flytte opp fra venteliste')
             }
+            // The deferred batch may have gone out while this page was open
+            if (payload.emailed) setConfirmationEmailsNow(true)
 
             const n = typeof payload.promoted === 'number' ? payload.promoted : 0
             const promotedIds = new Set(payload.participantIds ?? [])
@@ -373,7 +394,7 @@ export default function AdminParticipantsPage() {
                 title: n > 0 ? 'Flyttet opp fra venteliste' : 'Ingen ble flyttet opp',
                 description:
                     n > 0
-                        ? `${n} deltaker(e) har fått bekreftet plass og har mottatt e-post.`
+                        ? `${n} deltaker(e) har fått bekreftet plass${payload.emailed ? ' og har mottatt e-post' : ''}.`
                         : eventMaxAttendees == null
                           ? 'Ingen på ventelisten med gyldig e-post, eller noe gikk galt.'
                           : 'Ingen ledige plasser, eller ingen på ventelisten med gyldig e-post.',
@@ -396,7 +417,11 @@ export default function AdminParticipantsPage() {
 
     const handlePromoteParticipant = async (participantId: number, displayName: string) => {
         const ok = window.confirm(
-            `Flytt «${displayName}» fra venteliste til bekreftet plass? Dette kan gjøres selv om arrangementet er fullt eller påmeldingen er stengt, og vedkommende vil motta e-post om at de har fått plass.`
+            `Flytt «${displayName}» fra venteliste til bekreftet plass? Dette kan gjøres selv om arrangementet er fullt eller påmeldingen er stengt${
+                confirmationEmailsNow
+                    ? ', og vedkommende vil motta e-post om at de har fått plass.'
+                    : `. ${noEmailNote}`
+            }`
         )
         if (!ok) return
 
@@ -410,11 +435,13 @@ export default function AdminParticipantsPage() {
             const payload = (await res.json().catch(() => ({}))) as {
                 error?: string
                 promoted?: number
+                emailed?: boolean
             }
 
             if (!res.ok) {
                 throw new Error(payload.error || 'Kunne ikke flytte opp deltakeren')
             }
+            if (payload.emailed) setConfirmationEmailsNow(true)
 
             const n = typeof payload.promoted === 'number' ? payload.promoted : 0
             if (n > 0) {
@@ -423,7 +450,7 @@ export default function AdminParticipantsPage() {
                 )
                 toaster.create({
                     title: 'Flyttet opp fra venteliste',
-                    description: `${displayName} har fått bekreftet plass og har mottatt e-post.`,
+                    description: `${displayName} har fått bekreftet plass${payload.emailed ? ' og har mottatt e-post' : ''}.`,
                     type: 'success',
                     duration: 5000,
                 })
@@ -451,7 +478,11 @@ export default function AdminParticipantsPage() {
 
     const handleMoveToWaitlist = async (participantId: number, displayName: string) => {
         const ok = window.confirm(
-            `Flytt «${displayName}» fra bekreftet plass til venteliste? Vedkommende beholder påmeldingstidspunktet sitt i køen og vil motta e-post om at de er flyttet til venteliste.`
+            `Flytt «${displayName}» fra bekreftet plass til venteliste? Vedkommende beholder påmeldingstidspunktet sitt i køen${
+                confirmationEmailsNow
+                    ? ' og vil motta e-post om at de er flyttet til venteliste.'
+                    : `. ${noEmailNote}`
+            }`
         )
         if (!ok) return
 
@@ -465,11 +496,13 @@ export default function AdminParticipantsPage() {
             const payload = (await res.json().catch(() => ({}))) as {
                 error?: string
                 moved?: number
+                emailed?: boolean
             }
 
             if (!res.ok) {
                 throw new Error(payload.error || 'Kunne ikke flytte deltakeren til venteliste')
             }
+            if (payload.emailed) setConfirmationEmailsNow(true)
 
             const n = typeof payload.moved === 'number' ? payload.moved : 0
             if (n > 0) {
@@ -478,7 +511,7 @@ export default function AdminParticipantsPage() {
                 )
                 toaster.create({
                     title: 'Flyttet til venteliste',
-                    description: `${displayName} står nå på venteliste og har mottatt e-post.`,
+                    description: `${displayName} står nå på venteliste${payload.emailed ? ' og har mottatt e-post' : ''}.`,
                     type: 'success',
                     duration: 5000,
                 })
@@ -570,9 +603,11 @@ export default function AdminParticipantsPage() {
                         Flytt de første på ventelisten (i påmeldingsrekkefølge) direkte til
                         bekreftet plass, f.eks. etter avmelding eller økt kapasitet. Du kan
                         oppgi flere enn det er ledige plasser for å bevisst overfylle
-                        arrangementet, og dette fungerer uavhengig av om påmeldingen er åpen.
-                        De som flyttes opp får automatisk e-post om at de har fått plass. Du kan
-                        også flytte opp enkeltpersoner direkte fra tabellen under.
+                        arrangementet, og dette fungerer uavhengig av om påmeldingen er åpen.{' '}
+                        {confirmationEmailsNow
+                            ? 'De som flyttes opp får automatisk e-post om at de har fått plass.'
+                            : noEmailNote}{' '}
+                        Du kan også flytte opp enkeltpersoner direkte fra tabellen under.
                     </Text>
                     <HStack flexWrap="wrap" gap={3} align="flex-end">
                         <Field.Root maxW="200px">

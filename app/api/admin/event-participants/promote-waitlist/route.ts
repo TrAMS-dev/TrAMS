@@ -58,6 +58,7 @@ export async function POST(request: Request) {
             success: true,
             promoted: result.promoted,
             participantIds: result.participantIds,
+            emailed: result.emailed,
         })
     } catch (e) {
         console.error('Promote waitlist error:', e)

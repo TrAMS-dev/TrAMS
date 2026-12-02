@@ -31,6 +31,8 @@ export type RegistrationStatus = 'open' | 'not-open' | 'closed' | 'undecided'
 
 export interface AdminEventRow {
     event: Tables<'Events'>
+    /** Name of whoever created the event, for the search field. */
+    authorName: string | null
     confirmed: number
     isPast: boolean
     registrationStatus: RegistrationStatus
@@ -182,7 +184,7 @@ export function AdminEventList({ rows }: { rows: AdminEventRow[] }) {
                 if (capacityFilter === 'full' && !isFull(row)) return false
                 if (capacityFilter === 'available' && isFull(row)) return false
                 if (!query) return true
-                return [row.event.title, row.event.location, row.event.author]
+                return [row.event.title, row.event.location, row.authorName]
                     .filter(Boolean)
                     .join(' ')
                     .toLowerCase()

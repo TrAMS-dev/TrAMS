@@ -61,6 +61,7 @@ export async function POST(request: Request) {
             success: true,
             moved: result.moved,
             participantIds: result.participantIds,
+            emailed: result.emailed,
         })
     } catch (e) {
         console.error('Move to waitlist error:', e)
