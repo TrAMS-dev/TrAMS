@@ -2140,7 +2140,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: BOARD_ROLE_PAGE_QUERY
-// Query: *[_type == "boardRole" && lower(role) == $slug][0] {  _id,  role,  title,  description,  "member": *[_type == "boardMember" && role == ^.role] | order(activeTo desc)[0]}
+// Query: *[_type == "boardRole" && lower(role) == $slug][0] {  _id,  role,  title,  description,  "member": coalesce(    *[_type == "boardMember" && role == ^.role && activeFrom <= $today] | order(activeFrom desc, _createdAt asc)[0],    *[_type == "boardMember" && role == ^.role] | order(activeFrom asc, _createdAt asc)[0]  )}
 export type BOARD_ROLE_PAGE_QUERY_RESULT = {
   _id: string;
   role:
@@ -2294,7 +2294,7 @@ declare global {
     '*[_type == "instruktorPage"][0] {\n  _id,\n  becomeInstructorText,\n  skillInstructorText\n}': INSTRUKTOR_PAGE_QUERY_RESULT;
     '*[_type == "aboutPage"][0] {\n  _id,\n  aboutText,\n  partnerCtaTitle,\n  partnerCtaText\n}': ABOUT_PAGE_QUERY_RESULT;
     '*[_type == "siteSettings"][0] {\n  _id,\n  address,\n  orgNumber,\n  contactEmail,\n  instagramUrl,\n  facebookUrl,\n  githubUrl\n}': SITE_SETTINGS_QUERY_RESULT;
-    '*[_type == "boardRole" && lower(role) == $slug][0] {\n  _id,\n  role,\n  title,\n  description,\n  "member": *[_type == "boardMember" && role == ^.role] | order(activeTo desc)[0]\n}': BOARD_ROLE_PAGE_QUERY_RESULT;
+    '*[_type == "boardRole" && lower(role) == $slug][0] {\n  _id,\n  role,\n  title,\n  description,\n  "member": coalesce(\n    *[_type == "boardMember" && role == ^.role && activeFrom <= $today] | order(activeFrom desc, _createdAt asc)[0],\n    *[_type == "boardMember" && role == ^.role] | order(activeFrom asc, _createdAt asc)[0]\n  )\n}': BOARD_ROLE_PAGE_QUERY_RESULT;
     '*[_type == "boardRole" && defined(role)] {\n  "slug": lower(role),\n  _updatedAt\n}': BOARD_ROLE_SLUGS_QUERY_RESULT;
     '*[_type == "certificateSettings"][0] {\n  signerName,\n  signerTitle,\n  "signatureUrl": signature.asset->url\n}': CERTIFICATE_SETTINGS_QUERY_RESULT;
   }

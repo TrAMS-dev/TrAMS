@@ -7,6 +7,7 @@ import { BOARD_MEMBERS_QUERY } from '@/sanity/lib/queries';
 import { client } from '@/sanity/lib/client';
 import { BoardMember } from '@/types/sanity.types';
 import BoardMemberCard from '@/components/BoardMemberCard';
+import { splitBoardMembers } from '@/lib/boardTerms';
 
 export default function EarilerMembersSection() {
     const [groupedMembers, setGroupedMembers] = useState<Record<string, BoardMember[]>>({});
@@ -18,7 +19,11 @@ export default function EarilerMembersSection() {
             .then((members) => {
                 const groups: Record<string, BoardMember[]> = {};
 
-                members.forEach((member) => {
+                // Every board that has started, the one that sits now included.
+                // Members entered ahead of time appear on their «Aktiv fra».
+                const { current, former } = splitBoardMembers(members);
+                const started = new Set([...current, ...former]);
+                members.filter((member) => started.has(member)).forEach((member) => {
                     if (!member.activeFrom || !member.activeTo) return;
 
                     const fromYear = new Date(member.activeFrom).getFullYear().toString().slice(-2);

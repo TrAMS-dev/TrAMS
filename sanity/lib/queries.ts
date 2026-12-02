@@ -228,14 +228,20 @@ export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0] {
   githubUrl
 }`)
 
-// Board role description plus the member who holds the role now (latest activeTo).
-// $slug is the role in lower case, as used in the URL (e.g. "boardleader").
+// Board role description plus the member who holds the role now: whoever in the role
+// started most recently, as on /om-oss (lib/boardTerms.ts), or the first to start
+// when nobody in the role has started yet.
+// $slug is the role in lower case, as used in the URL (e.g. "boardleader");
+// $today is today's date in Oslo (YYYY-MM-DD).
 export const BOARD_ROLE_PAGE_QUERY = defineQuery(`*[_type == "boardRole" && lower(role) == $slug][0] {
   _id,
   role,
   title,
   description,
-  "member": *[_type == "boardMember" && role == ^.role] | order(activeTo desc)[0]
+  "member": coalesce(
+    *[_type == "boardMember" && role == ^.role && activeFrom <= $today] | order(activeFrom desc, _createdAt asc)[0],
+    *[_type == "boardMember" && role == ^.role] | order(activeFrom asc, _createdAt asc)[0]
+  )
 }`)
 
 export const BOARD_ROLE_SLUGS_QUERY = defineQuery(`*[_type == "boardRole" && defined(role)] {

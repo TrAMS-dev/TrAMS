@@ -6,6 +6,7 @@ import { SectionHeading } from '@/components/Typography';
 import { BoardMember } from "@/types/sanity.types";
 import { client } from "@/sanity/lib/client";
 import { BOARD_MEMBERS_QUERY } from "@/sanity/lib/queries";
+import { splitBoardMembers } from "@/lib/boardTerms";
 import { useEffect, useState } from "react";
 
 export default function BoardMemberSection() {
@@ -15,7 +16,8 @@ export default function BoardMemberSection() {
         const fetchMembers = async () => {
             try {
                 const data = await client.fetch<BoardMember[]>(BOARD_MEMBERS_QUERY);
-                setBoardMembers(data);
+                // Only the board that sits now; earlier boards are on /om-oss/styret/tidligere-styrer
+                setBoardMembers(splitBoardMembers(data).current);
             } catch (error) {
                 console.error("Failed to fetch board members:", error);
             }

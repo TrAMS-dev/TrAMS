@@ -132,7 +132,7 @@ export const EMAIL_DEFAULTS: EmailContentMap = {
         body: [
             p('Hei! Du som har fått denne mailen er satt på venteliste til {arrangement}.'),
             p('Du har plass nummer {plass} på ventelisten.'),
-            p('Dersom det åpner seg plass, får du e-post med veiledning for hvordan du bekrefter plassen på nettsiden.'),
+            p('Dersom det blir ledig plass, får du e-post om at du har fått plass.'),
             EVENT_LINK,
         ],
     },
