@@ -11,12 +11,15 @@ export const MAX_WAITLIST_PROMOTE = 100
 export interface PromoteFromWaitlistResult {
     promoted: number
     participantIds: number[]
+    /** False when the event's confirmation e-mails are deferred or turned off, so nobody was e-mailed. */
+    emailed: boolean
 }
 
 /**
  * Flytter et gitt sett med deltakere (som må stå på venteliste for arrangementet)
  * direkte til bekreftet plass, og sender hver av dem en e-post om at de har fått
- * plass. Ingen kapasitetssjekk gjøres her – admin kan bevisst overfylle
+ * plass, med mindre arrangementets bekreftelses-e-post er utsatt eller slått av
+ * (se `emailed` i resultatet). Ingen kapasitetssjekk gjøres her – admin kan bevisst overfylle
  * arrangementet, og dette skjer uavhengig av om påmeldingen er åpen.
  */
 export async function promoteWaitlistParticipants(
@@ -30,7 +33,7 @@ export async function promoteWaitlistParticipants(
                 .filter((n) => Number.isInteger(n) && n >= 1)
         )
     )
-    if (ids.length === 0) return { promoted: 0, participantIds: [] }
+    if (ids.length === 0) return { promoted: 0, participantIds: [], emailed: false }
 
     const { data: event, error: eventError } = await supabase
         .from('Events')
@@ -55,7 +58,7 @@ export async function promoteWaitlistParticipants(
         throw new Error('Kunne ikke hente venteliste')
     }
 
-    if (!waiters || waiters.length === 0) return { promoted: 0, participantIds: [] }
+    if (!waiters || waiters.length === 0) return { promoted: 0, participantIds: [], emailed: false }
 
     const waiterIds = waiters.map((w) => w.id)
 
@@ -81,7 +84,11 @@ export async function promoteWaitlistParticipants(
         contactEmail: event.contact_email,
     }
 
-    if (shouldSendConfirmationEmailNow(event.confirmation_email_timing, event.confirmation_emails_sent_at)) {
+    const emailed = shouldSendConfirmationEmailNow(
+        event.confirmation_email_timing,
+        event.confirmation_emails_sent_at
+    )
+    if (emailed) {
         for (const w of waiters) {
             if (!updatedIds.has(w.id)) continue
             const em = w.email?.trim()
@@ -98,7 +105,7 @@ export async function promoteWaitlistParticipants(
         }
     }
 
-    return { promoted: updatedIds.size, participantIds: Array.from(updatedIds) }
+    return { promoted: updatedIds.size, participantIds: Array.from(updatedIds), emailed }
 }
 
 /**
@@ -114,7 +121,7 @@ export async function promoteFromWaitlist(
         Math.max(0, Math.floor(params.count)),
         MAX_WAITLIST_PROMOTE
     )
-    if (requested < 1) return { promoted: 0, participantIds: [] }
+    if (requested < 1) return { promoted: 0, participantIds: [], emailed: false }
 
     const { data: waiters, error: waitError } = await supabase
         .from('EventParticipants')
@@ -128,7 +135,7 @@ export async function promoteFromWaitlist(
         throw new Error('Kunne ikke hente venteliste')
     }
 
-    if (!waiters || waiters.length === 0) return { promoted: 0, participantIds: [] }
+    if (!waiters || waiters.length === 0) return { promoted: 0, participantIds: [], emailed: false }
 
     return promoteWaitlistParticipants(supabase, {
         eventId: params.eventId,
@@ -139,11 +146,14 @@ export async function promoteFromWaitlist(
 export interface MoveToWaitlistResult {
     moved: number
     participantIds: number[]
+    /** False when the event's confirmation e-mails are deferred or turned off, so nobody was e-mailed. */
+    emailed: boolean
 }
 
 /**
  * Flytter bekreftede deltakere tilbake til venteliste og sender hver av dem en
- * e-post om det. De beholder påmeldingstidspunktet sitt, så plassen i køen
+ * e-post om det, med mindre arrangementets bekreftelses-e-post er utsatt eller
+ * slått av (se `emailed` i resultatet). De beholder påmeldingstidspunktet sitt, så plassen i køen
  * bestemmes av når de meldte seg på.
  */
 export async function moveParticipantsToWaitlist(
@@ -157,7 +167,7 @@ export async function moveParticipantsToWaitlist(
                 .filter((n) => Number.isInteger(n) && n >= 1)
         )
     )
-    if (ids.length === 0) return { moved: 0, participantIds: [] }
+    if (ids.length === 0) return { moved: 0, participantIds: [], emailed: false }
 
     const { data: event, error: eventError } = await supabase
         .from('Events')
@@ -183,7 +193,7 @@ export async function moveParticipantsToWaitlist(
         throw new Error('Kunne ikke oppdatere status på deltakerne')
     }
 
-    if (!updated || updated.length === 0) return { moved: 0, participantIds: [] }
+    if (!updated || updated.length === 0) return { moved: 0, participantIds: [], emailed: false }
 
     const { data: waitlist, error: waitlistError } = await supabase
         .from('EventParticipants')
@@ -206,7 +216,11 @@ export async function moveParticipantsToWaitlist(
         contactEmail: event.contact_email,
     }
 
-    if (shouldSendConfirmationEmailNow(event.confirmation_email_timing, event.confirmation_emails_sent_at)) {
+    const emailed = shouldSendConfirmationEmailNow(
+        event.confirmation_email_timing,
+        event.confirmation_emails_sent_at
+    )
+    if (emailed) {
         for (const p of updated) {
             const em = p.email?.trim()
             if (!em) continue
@@ -224,5 +238,5 @@ export async function moveParticipantsToWaitlist(
         }
     }
 
-    return { moved: updated.length, participantIds: updated.map((p) => p.id) }
+    return { moved: updated.length, participantIds: updated.map((p) => p.id), emailed }
 }
