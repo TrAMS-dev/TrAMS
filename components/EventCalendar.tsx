@@ -130,7 +130,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
 
     return (
         <Box>
-            <Flex justify="space-between" align="center" mb={6}>
+            <Flex justify="space-between" align="center" wrap="wrap" gap={3} mb={6}>
                 <Heading size="lg">Arrangementer</Heading>
                 <HStack gap={2} bg="gray.100" p={1} borderRadius="lg">
                     <Button
