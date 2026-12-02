@@ -104,6 +104,12 @@ export const VEDTEKTER_QUERY = defineQuery(`*[_type == "vedtekter"][0] {
   lastUpdated
 }`)
 
+// Query to get the privacy policy singleton document
+export const PRIVACY_PAGE_QUERY = defineQuery(`*[_type == "privacyPage"][0] {
+  content,
+  lastUpdated
+}`)
+
 // Query to get all instruktør links, ordered by rank (or createdAt if rank is missing)
 export const INSTRUKT_LINKS_QUERY = defineQuery(`*[_type == "instruktorLink"] | order(rank asc, _createdAt asc) {
   _id,

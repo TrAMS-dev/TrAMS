@@ -276,6 +276,10 @@ export default function EventSignupDialog({
                                         placeholder="Skriv inn eventuelle allergier eller matpreferanser..."
                                         rows={3}
                                     />
+                                    <Field.HelperText>
+                                        Valgfritt. Brukes bare til å bestille mat til dette
+                                        arrangementet, og er bare synlig for arrangørene.
+                                    </Field.HelperText>
                                 </Field.Root>
                             )}
 
@@ -405,6 +409,20 @@ export default function EventSignupDialog({
                                     </Link>
                                 </Text>
                             </Box>
+
+                            <Text fontSize="xs" color="fg.muted">
+                                Navnet og kullet ditt vises i den offentlige deltakerlisten på
+                                arrangementssiden. Resten av opplysningene ser bare arrangørene. Les
+                                mer i{' '}
+                                <Link
+                                    href="/personvern"
+                                    target="_blank"
+                                    style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}
+                                >
+                                    personvernerklæringen
+                                </Link>
+                                .
+                            </Text>
                         </Dialog.Body>
 
                         <Dialog.Footer gap={3}>

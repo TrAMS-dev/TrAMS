@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         '/om-oss',
         '/om-oss/trams-i-media',
         '/om-oss/vedtekter',
+        '/personvern',
         '/om-oss/styret/tidligere-styrer',
 
     ].map((route) => ({

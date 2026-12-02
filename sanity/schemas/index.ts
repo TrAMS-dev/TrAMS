@@ -4,6 +4,7 @@ import { mediaItemType } from './mediaItemType'
 import { courseOfferingType } from './courseOfferingType'
 import { committeeType } from './committeeType'
 import { vedtekterType } from './vedtekterType'
+import { privacyPageType } from './privacyPageType'
 import { instruktorLinkType } from './instruktorLinkType'
 import { akuttCallingType } from './akuttCallingType'
 import { markorPageType } from './markorPageType'
@@ -26,6 +27,7 @@ export const schemaTypes = [
     courseOfferingType,
     committeeType,
     vedtekterType,
+    privacyPageType,
     instruktorLinkType,
     akuttCallingType,
     markorPageType,
@@ -54,6 +56,7 @@ export const SingletonTypes = [
     'formerBoardsPage',
     'aboutPage',
     'vedtekter',
+    'privacyPage',
     'firstAidCoursePage',
     'bookKursPage',
     'forMedisinstudenterPage',
