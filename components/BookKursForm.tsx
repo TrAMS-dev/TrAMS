@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
     Stack,
     Box,
@@ -637,6 +638,21 @@ export default function BookKursForm() {
                         <Alert.Title>Feil under sending</Alert.Title>
                         <Alert.Description>{submissionMessage}</Alert.Description>
                     </Alert.Root>
+                )}
+
+                {step === totalSteps && (
+                    <Text fontSize="xs" color="gray.600" mt={2}>
+                        Vi bruker kontaktopplysningene bare til å planlegge og følge opp kurset. Les
+                        mer i{' '}
+                        <Link
+                            href="/personvern"
+                            target="_blank"
+                            style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}
+                        >
+                            personvernerklæringen
+                        </Link>
+                        .
+                    </Text>
                 )}
 
                 {/* Navigation Buttons */}

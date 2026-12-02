@@ -114,14 +114,19 @@ export default async function Footer() {
           fontSize="0.8rem"
         >
           <Text>&copy; {new Date().getFullYear()} Trondheim Akuttmedisinske Studentforening</Text>
-          <Link
-            href="/admin"
-            color="black"
-            opacity={0.5}
-            _hover={{ color: 'var(--color-primary)', opacity: 1 }}
-          >
-            Adminside
-          </Link>
+          <Flex gap={4}>
+            <Link href="/personvern" color="black" _hover={{ color: 'var(--color-primary)' }}>
+              Personvern
+            </Link>
+            <Link
+              href="/admin"
+              color="black"
+              opacity={0.5}
+              _hover={{ color: 'var(--color-primary)', opacity: 1 }}
+            >
+              Adminside
+            </Link>
+          </Flex>
         </Flex>
       </Box>
     </Box>

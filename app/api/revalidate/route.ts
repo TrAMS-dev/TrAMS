@@ -61,6 +61,10 @@ export async function POST(req: NextRequest) {
         revalidatePath('/om-oss/vedtekter')
         break
 
+      case 'privacyPage':
+        revalidatePath('/personvern')
+        break
+
       case 'instruktorLink':
       case 'instruktorPage':
         revalidatePath('/instruktorer')

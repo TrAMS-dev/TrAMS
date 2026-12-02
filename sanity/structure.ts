@@ -12,6 +12,7 @@ import {
   HomeIcon,
   ImagesIcon,
   LinkIcon,
+  LockIcon,
   PlayIcon,
   ProjectsIcon,
   UserIcon,
@@ -72,6 +73,7 @@ export const structure: StructureResolver = (S) => {
       page('cooperationPartners', 'Samarbeidspartnere og søsterforeninger', LinkIcon),
       page('formerBoardsPage', 'Tidligere styrer-siden'),
       page('vedtekter', 'Vedtekter', DocumentTextIcon),
+      page('privacyPage', 'Personvernerklæring', LockIcon),
       folder('trams-i-media', 'TrAMS i media', PlayIcon, [
         page('mediaPage', 'TrAMS i media-siden'),
         list('mediaItem', 'Mediesaker', PlayIcon, [{ field: 'year', direction: 'desc' }]),

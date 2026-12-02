@@ -1018,6 +1018,37 @@ export type InstruktorLink = {
   rank?: number;
 };
 
+export type PrivacyPage = {
+  _id: string;
+  _type: "privacyPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: {
+    heading?: string;
+    text?: string;
+  };
+  content: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  lastUpdated: string;
+};
+
 export type Vedtekter = {
   _id: string;
   _type: "vedtekter";
@@ -1415,6 +1446,7 @@ export type AllSanitySchemaTypes =
   | MarkorPage
   | AkuttCalling
   | InstruktorLink
+  | PrivacyPage
   | Vedtekter
   | Committee
   | Slug
@@ -1699,6 +1731,31 @@ export type COMMITTEE_QUERY_RESULT = {
 // Query: *[_type == "vedtekter"][0] {  _id,  content,  lastUpdated}
 export type VEDTEKTER_QUERY_RESULT = {
   _id: string;
+  content: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  lastUpdated: string;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: PRIVACY_PAGE_QUERY
+// Query: *[_type == "privacyPage"][0] {  content,  lastUpdated}
+export type PRIVACY_PAGE_QUERY_RESULT = {
   content: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -2282,6 +2339,7 @@ declare global {
     '*[_type == "committee"] | order(order asc) {\n  _id,\n  name,\n  slug,\n  email,\n  logo,\n  shortDescription,\n  order\n}': COMMITTEES_QUERY_RESULT;
     '*[_type == "committee" && slug.current == $slug][0] {\n  _id,\n  name,\n  slug,\n  email,\n  logo,\n  description,\n  headerImage,\n  committeeImage,\n  order\n}': COMMITTEE_QUERY_RESULT;
     '*[_type == "vedtekter"][0] {\n  _id,\n  content,\n  lastUpdated\n}': VEDTEKTER_QUERY_RESULT;
+    '*[_type == "privacyPage"][0] {\n  content,\n  lastUpdated\n}': PRIVACY_PAGE_QUERY_RESULT;
     '*[_type == "instruktorLink"] | order(rank asc, _createdAt asc) {\n  _id,\n  title,\n  description,\n  link,\n  linkText,\n  rank\n}': INSTRUKT_LINKS_QUERY_RESULT;
     '*[_type == "akuttCalling"][0] {\n  _id,\n  title,\n  content,\n  gallery,\n  link\n}': AKUTTKALLING_QUERY_RESULT;
     '*[_type == "markorPage"][0] {\n  _id,\n  title,\n  content,\n  gallery,\n  link\n}\n': MARKOR_PAGE_QUERY_RESULT;

@@ -32,6 +32,10 @@ export const PAGE_HERO_DEFAULTS = {
         heading: 'Vedtekter',
         text: 'her kan du lese om vedtektene til TrAMS',
     },
+    personvern: {
+        heading: 'Personvern',
+        text: 'Slik behandler TrAMS personopplysningene dine',
+    },
     tramsIMedia: {
         heading: 'TrAMS i media',
         text: 'Se hva vi har gjort og hvordan vi har blitt omtalt i media',

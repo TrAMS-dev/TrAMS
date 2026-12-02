@@ -11,6 +11,7 @@ const HERO_DOCUMENT_TYPE: Record<PageHeroKey, string> = {
   instruktorer: 'instruktorPage',
   omOss: 'aboutPage',
   vedtekter: 'vedtekter',
+  personvern: 'privacyPage',
   tramsIMedia: 'mediaPage',
   tidligereStyrer: 'formerBoardsPage',
 }

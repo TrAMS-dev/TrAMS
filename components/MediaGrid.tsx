@@ -11,6 +11,7 @@ import { MediaItem } from '@/types/sanity.types';
 import { PortableText } from 'next-sanity';
 import { portableTextComponents, SubsectionHeading } from '@/components/Typography';
 import { cardStyles } from '@/components/ContentCard';
+import { YouTubeEmbed } from '@/components/YouTubeEmbed';
 
 export default function MediaGrid() {
     const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
@@ -68,14 +69,11 @@ export default function MediaGrid() {
                                 >
                                     {/* Media Content - Video or Image */}
                                     {youtubeId ? (
-                                        <AspectRatio ratio={16 / 9}>
-                                            <iframe
-                                                src={`https://www.youtube.com/embed/${youtubeId}`}
-                                                title={item.title}
-                                                allowFullScreen
-                                                style={{ border: 'none' }}
-                                            />
-                                        </AspectRatio>
+                                        <YouTubeEmbed
+                                            videoId={youtubeId}
+                                            title={item.title}
+                                            thumbnailUrl={thumbnailUrl}
+                                        />
                                     ) : thumbnailUrl ? (
                                         externalLink ? (
                                             <AspectRatio ratio={16 / 9}>

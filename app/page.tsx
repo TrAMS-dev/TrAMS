@@ -225,22 +225,34 @@ export default async function Home() {
         </Flex >
       </Flex >
 
-      <ChakraLink
-        href="/admin"
+      <Flex
         position="absolute"
         bottom={4}
         left="50%"
         transform="translateX(-50%)"
-        color="gray.500"
-        textDecoration="none"
-        _hover={{ color: 'var(--color-primary)', opacity: 1 }}
+        gap={4}
         fontSize="0.7rem"
-        display="inline-block"
-        opacity={0.2}
         zIndex={20}
       >
-        Adminside
-      </ChakraLink>
+        <ChakraLink
+          href="/personvern"
+          color="gray.500"
+          textDecoration="none"
+          _hover={{ color: 'var(--color-primary)', opacity: 1 }}
+          opacity={0.6}
+        >
+          Personvern
+        </ChakraLink>
+        <ChakraLink
+          href="/admin"
+          color="gray.500"
+          textDecoration="none"
+          _hover={{ color: 'var(--color-primary)', opacity: 1 }}
+          opacity={0.2}
+        >
+          Adminside
+        </ChakraLink>
+      </Flex>
 
     </Box>
   );

@@ -21,7 +21,6 @@ interface BookingRequestBody {
 
 export async function POST(req: Request) {
     const body = (await req.json()) as BookingRequestBody;
-    console.log("API gcloud hit with body:", body);
 
     // Destructure known fields from BookKursForm
     const {
@@ -52,13 +51,6 @@ export async function POST(req: Request) {
     const formattedKey = privateKey
         .replace(/^"|"$/g, '')
         .replace(/\\n/g, "\n");
-
-    console.log("Key Debug:", {
-        length: formattedKey.length,
-        startsWith: formattedKey.substring(0, 20),
-        hasHeader: formattedKey.includes("BEGIN PRIVATE KEY"),
-        hasNewline: formattedKey.includes("\n")
-    });
 
     const auth = new google.auth.JWT({
         email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
