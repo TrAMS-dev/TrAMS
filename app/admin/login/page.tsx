@@ -127,7 +127,10 @@ export default function LoginPage() {
                             Logg inn
                         </Button>
 
-                        <Center>
+                        <Center gap={4}>
+                            <Link href="/admin/forgot-password" color="var(--color-primary)" fontSize="sm">
+                                Glemt passord?
+                            </Link>
                             <Link href="/admin/register" color="var(--color-primary)" fontSize="sm">
                                 Registrer ny bruker
                             </Link>

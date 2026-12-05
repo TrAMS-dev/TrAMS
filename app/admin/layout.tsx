@@ -17,7 +17,9 @@ export default function AdminLayout({
     const { isAdmin, canViewBookings, userName, isAuthenticated, isLoading } = useAuth()
     const pathname = usePathname()
     const [isMenuOpen, setIsMenuOpen] = useState(false)
-    const isAuthPage = pathname?.startsWith('/admin/login') || pathname?.startsWith('/admin/register')
+    const isAuthPage = ['/admin/login', '/admin/register', '/admin/forgot-password', '/admin/reset-password'].some(
+        (path) => pathname?.startsWith(path)
+    )
 
     const navLinks = [
         { href: '/admin/', label: 'Oversikt' },

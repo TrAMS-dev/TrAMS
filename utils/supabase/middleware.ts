@@ -34,8 +34,9 @@ export async function updateSession(request: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
 
     if (request.nextUrl.pathname.startsWith('/admin')) {
-        // Allow access to public admin pages (login/register)
-        if (request.nextUrl.pathname === '/admin/login' || request.nextUrl.pathname === '/admin/register') {
+        // Allow access to public admin pages (login/register/password reset)
+        const publicAdminPaths = ['/admin/login', '/admin/register', '/admin/forgot-password', '/admin/reset-password']
+        if (publicAdminPaths.includes(request.nextUrl.pathname)) {
             return response
         }
 

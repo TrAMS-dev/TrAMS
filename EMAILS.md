@@ -133,3 +133,9 @@ Code: [app/api/send/form-complete/route.ts](app/api/send/form-complete/route.ts)
 ## Not sent by this app
 
 Supabase Auth (signup) does not send a confirmation email: `enable_confirmations = false` in [supabase/config.toml](supabase/config.toml). This only covers the local config; check the Supabase dashboard (Authentication → Email) for the hosted project.
+
+### Password reset (Supabase Auth)
+- **Sent by:** Supabase Auth, not Resend. Requested from [app/admin/forgot-password/page.tsx](app/admin/forgot-password/page.tsx) (linked as «Glemt passord?» on the login page) with `resetPasswordForEmail`.
+- **When:** Someone asks for a password reset. Supabase only sends it if the address has an account, but the page shows the same message either way.
+- **Content:** Supabase's «Reset password» template (edited in the Supabase dashboard under Authentication → Emails, not in Sanity). The link goes through Supabase and lands on [app/admin/reset-password/page.tsx](app/admin/reset-password/page.tsx), where the user picks a new password and is sent to `/admin`.
+- **Requires:** `<site>/admin/reset-password` in the Supabase project's allowed Redirect URLs (Authentication → URL Configuration), otherwise users land on the Site URL. The link uses PKCE, so it only works in the browser where the reset was requested. Supabase's built-in email sender is limited to a few emails per hour; set custom SMTP in the dashboard to lift that.
